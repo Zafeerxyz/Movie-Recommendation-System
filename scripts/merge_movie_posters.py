@@ -41,7 +41,7 @@ with open(raw_path, "w", encoding="utf-8") as file:
     json.dump(movies, file, indent=4, ensure_ascii=False)
 
 # 7. Verify results
-available = sum(
+available = sum(    
     bool(movie.get("poster_path"))
     for movie in movies
 )

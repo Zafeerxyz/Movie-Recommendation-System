@@ -1,143 +1,69 @@
-# 🎬 CineMatch — Movie Recommendation & Discovery System
+# 🎬 CineMatch – Hybrid Movie Recommendation System
 
-CineMatch is a machine learning-powered movie recommendation and discovery system built with Python and Flask. It helps users discover movies through two complementary approaches: **personalized content-based recommendations** and **unsupervised movie clustering**.
+CineMatch is a movie recommendation system that helps users discover movies based on their interests. It combines content-based filtering and popularity-based ranking to generate personalized movie recommendations using movie metadata collected from the TMDB API.
 
-The recommendation engine combines TF-IDF, cosine similarity, and weighted ratings to identify relevant movies. The clustering component uses Truncated SVD and K-Means to group movies into meaningful content-based categories, allowing users to explore movies beyond individual recommendations.
+The project uses Python, Machine Learning, Flask, and the TMDB API to build an end-to-end movie recommendation application.
 
-Movie metadata, ratings, cast information, keywords, and poster details are collected using the TMDB API.
+## 🚀 Features
 
-## ✨ Key Features
+- **Movie Search:** Search movies by title.
+- **Content-Based Recommendations:** Find similar movies using genres, overview, cast, directors, and keywords.
+- **Popularity-Based Ranking:** Rank movies using weighted ratings.
+- **Hybrid Recommendation:** Combine content similarity and movie ratings.
+- **TMDB Integration:** Retrieve movie details, cast, keywords, and poster information.
+- **Movie Posters:** Display posters in search results and recommendations.
+- **Model Persistence:** Save and load trained recommendation artifacts.
+- **Checkpoint-Based Data Collection:** Resume data collection without restarting from the beginning.
 
-### 🎯 1. Hybrid Movie Recommendation
-- Search movies by title.
-- Generate recommendations based on movie metadata.
-- Use TF-IDF to transform textual movie features into numerical vectors.
-- Calculate cosine similarity to identify similar movies.
-- Incorporate weighted ratings to improve recommendation ranking.
-- Combine content similarity and normalized weighted ratings.
-- Handle movies without rating information using content similarity alone.
+## 🧠 Recommendation Approach
 
-### 🎭 2. Movie Clustering & Discovery
-- Apply Truncated SVD to reduce high-dimensional TF-IDF features.
-- Use K-Means to group movies based on their content representations.
-- Evaluate different cluster configurations using Silhouette Score and Davies–Bouldin Index.
-- Profile clusters using their most frequent genres.
-- Identify representative movies closest to cluster centroids.
-- Explore movies through descriptive, manually assigned cluster labels.
-
-### 🌐 3. TMDB API Integration
-- Collect movie metadata from TMDB.
-- Retrieve movie details, cast, keywords, and poster information.
-- Use API-based data collection to build and maintain the movie catalogue.
-
-### ⚙️ 4. Application & Model Management
-- Interactive web interface built with Flask.
-- Display movie posters in search results and recommendations.
-- Persist trained models and processed data using Joblib and SciPy.
-- Organize data collection, preprocessing, feature engineering, and model logic into separate modules.
-
-## 🧠 Machine Learning Implementation
+CineMatch uses a hybrid recommendation approach combining two methods.
 
 ### 1. Content-Based Filtering
 
-CineMatch represents each movie using a combination of textual metadata:
+The system combines the following movie attributes:
 
-- Movie overview
+- Overview
 - Genres
-- Cast
-- Directors
+- Movie overview
 - Keywords
 
-These attributes are combined into a single text feature called `combined_features`.
+These attributes are combined into a single text feature.
 
-The TF-IDF vectorizer converts this text into numerical feature vectors. Cosine similarity is then used to measure the similarity between movies.
-
-The current catalogue contains approximately **4,905 movies**, represented by a TF-IDF matrix with the shape:
-
-`(4905, 32913)`
+TF-IDF (Term Frequency–Inverse Document Frequency) converts the combined text into numerical vectors. Cosine similarity is then used to identify movies with similar content.
 
 ### 2. Popularity-Based Ranking
 
-Average ratings alone can be misleading, especially when a movie has received only a small number of votes.
+The system uses a weighted rating formula to account for both average ratings and vote counts.
 
-CineMatch uses a weighted rating that considers:
+This prevents movies with very few votes from automatically receiving the highest ranking.
 
-- Average movie rating
-- Number of votes
-- Overall average rating
-- Minimum vote threshold
+Weighted ratings are normalized to a 0–1 scale.
 
-The resulting weighted ratings are normalized to a 0–1 scale before being incorporated into the hybrid recommendation model.
+### 3. Hybrid Recommendation
 
-### 3. Hybrid Recommendation Engine
+The final recommendation score combines content similarity and normalized weighted ratings.
 
-The hybrid model combines content similarity and normalized weighted ratings.
+**For movies with available ratings:**
 
-For movies with available rating information:
+- 70% Content Similarity
+- 30% Normalized Weighted Rating
 
-| Component | Weight |
-|---|---:|
-| Content similarity | 70% |
-| Normalized weighted rating | 30% |
+**For movies without available ratings:**
 
-Movies without available ratings use content similarity alone. This avoids assigning artificial ratings to movies with missing rating information.
+- Content Similarity alone
 
-### 4. Unsupervised Movie Clustering
+This allows the system to recommend movies even when rating information is unavailable.
 
-CineMatch also includes a separate movie-discovery feature built using unsupervised learning.
-
-Since the TF-IDF matrix contains thousands of features, **Truncated SVD** is applied to reduce its dimensionality before clustering.
-
-The clustering workflow:
-
-1. Transform movie metadata into TF-IDF vectors.
-2. Reduce the feature space using Truncated SVD to 100 components.
-3. Experiment with different K-Means cluster configurations.
-4. Evaluate clustering performance using Silhouette Score and Davies–Bouldin Index.
-5. Train the final K-Means model with 15 clusters.
-6. Analyse cluster sizes and genre distributions.
-7. Identify representative movies closest to each cluster centroid.
-8. Assign descriptive labels to clusters for category-based movie discovery.
-
-Examples of movie categories include:
-
-- Superhero & Action
-- Sci-Fi & Monsters
-- Horror
-- Martial Arts & Action
-- Animation & Family
-- Crime & Dark Comedy
-- Psychological Horror
-- Romance & Drama
-- Space & Sci-Fi
-- War & History
-- Crime & Action Thriller
-
-The clusters are generated by K-Means. The descriptive labels are assigned after examining the movies and genres within each cluster.
-
-## 📊 Recommendation Evaluation
-
-The project includes two evaluation measures for examining recommendation quality.
-
-| Metric | Purpose |
-|---|---|
-| Genre Overlap | Measures the similarity between the selected movie's genres and recommended movies' genres using Jaccard similarity. |
-| Intra-list Diversity | Measures how different the recommended movies are from one another using their TF-IDF representations. |
-
-These measures help assess both recommendation relevance and variety.
-
-## 🛠️ Tech Stack
+## 🛠️ Technologies Used
 
 | Category | Technologies |
 |---|---|
-| Programming | Python |
+| Programming Language | Python |
 | Data Processing | Pandas, NumPy |
 | Machine Learning | Scikit-learn |
 | Text Vectorization | TF-IDF |
 | Similarity Measurement | Cosine Similarity |
-| Dimensionality Reduction | Truncated SVD |
-| Clustering | K-Means |
-| Clustering Evaluation | Silhouette Score, Davies–Bouldin Index |
 | API Integration | TMDB API, Requests |
 | Web Framework | Flask |
 | Model Persistence | Joblib, SciPy |
@@ -157,7 +83,17 @@ Movie-Recommendation-System/
 ├── notebooks/
 │   └── movie_recommendation.ipynb
 │
-├── src/
+├── api/                         # FastAPI backend
+│   ├── main.py
+│   ├── routes/
+│   ├── schemas/
+│   ├── services/
+│   ├── models/
+│   ├── dependencies.py
+│   └── database.py
+│
+├── src/                         # Machine learning logic
+│   ├── clustering.py
 │   ├── content_model.py
 │   ├── data_collection.py
 │   ├── evaluation.py
@@ -166,36 +102,46 @@ Movie-Recommendation-System/
 │   ├── persistence.py
 │   ├── popularity_model.py
 │   ├── preprocessing.py
-│   ├── tmdb_client.py
-│   └── clustering.py
+│   └── tmdb_client.py
+│
+├── data/
+│   └── raw/
+│          ├── discovery_progress.json
+│          ├── failed_movie_ids.json
+│          ├── failed_poster_ids.json
+│          ├── missing_poster_checkpoint.json
+│          ├── missing_poster_progress.json
+│          ├── movie_ids.json
+│          ├── movies_raw_before_posters.json
+│          ├── movies_raw.json
+│          ├── poster_checkpoint.json
+│         ├── poster_progress.json
+│   └── processed/
+          └── movies_processed.csv
+│
+├── notebooks/
+│   └── movie_recommendation.ipynb
 │
 ├── outputs/
-│   ├── models/
-│   │   ├── movies_catalogue.joblib
-│   │   ├── tfidf_matrix.npz
-│   │   ├── tfidf_vectorizer.joblib
-│   │   ├── movie_svd.joblib
-│   │   ├── movie_kmeans.joblib
-│   │   └── movies_clustered.joblib
-│   │
-│   ├── kmeans_evaluation.csv
-│   └── cluster_summary.csv
+│   └── models/
+│       ├── movies_catalogue.joblib
+│       ├── tfidf_matrix.npz
+│       └── tfidf_vectorizer.joblib
 │
 ├── templates/
-│   ├── index.html
-│   ├── search.html
-│   ├── recommendations.html
-│   ├── category.html
-│   └── error.html
+│   └── index.html
 │
 ├── static/
 │   └── style.css
 │
 ├── tests/
+    └── api_test.py
+│
 ├── app.py
 ├── requirements.txt
-├── README.md
-└── .gitignore
+├── .env
+├── .gitignore
+└── README.md
 ```
 
 ## 🔄 Project Workflow
@@ -271,26 +217,24 @@ Movie-Recommendation-System/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Zafeerxyz/Movie-Recommendation-System.git
-cd Movie-Recommendation-System
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd MovieRecommendation
 ```
 
 ### 2. Create a virtual environment
 
 ```bash
-python -m venv venv
+python -m venv myenv
 ```
 
 Activate it:
 
-**Windows**
-
+**Windows:**
 ```bash
 venv\Scripts\activate
 ```
 
-**Linux / macOS**
-
+**Linux / macOS:**
 ```bash
 source venv/bin/activate
 ```
@@ -301,15 +245,15 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Configure TMDB API credentials
+### 4. Configure environment variables
 
 Create a `.env` file in the project root:
 
 ```env
-TMDB_API_KEY=your_tmdb_api_key
+TMDB_API_KEY=your_tmdb_api_bearer_token
 ```
 
-Keep your API key private and never commit your `.env` file.
+Keep `.env` out of version control. Never commit your API credentials.
 
 ### 5. Run the application
 
@@ -317,39 +261,54 @@ Keep your API key private and never commit your `.env` file.
 python app.py
 ```
 
-Open the application at:
+Open your browser at:
 
-`http://127.0.0.1:5000/`
+```text
+http://127.0.0.1:5000/
+```
 
-**Note:** The application requires the saved movie catalogue and model artifacts under `outputs/models/`. Ensure these files are available before starting the application.
+**Note:** The application requires the saved model artifacts and movie catalogue under `outputs/models/`. The repository must include these artifacts or provide instructions for generating them before running the application.
 
-## 📦 Saved Model Artifacts
+## 📊 Model Artifacts
 
-| Artifact | Purpose |
+The recommendation system uses three saved artifacts:
+
+| Artifact | Description |
 |---|---|
 | `tfidf_vectorizer.joblib` | Fitted TF-IDF vectorizer |
-| `tfidf_matrix.npz` | Sparse movie feature matrix |
+| `tfidf_matrix.npz` | Sparse TF-IDF feature matrix |
 | `movies_catalogue.joblib` | Processed movie catalogue |
-| `movie_svd.joblib` | Trained dimensionality reduction model |
-| `movie_kmeans.joblib` | Trained K-Means clustering model |
-| `movies_clustered.joblib` | Movie catalogue containing cluster assignments |
 
-## 🚀 Future Improvements
+These artifacts are loaded when the Flask application starts, avoiding the need to rebuild the recommendation model for every request.
+
+## 🔄 Project Workflow
+
+1. Collect movie information through the TMDB API.
+2. Preprocess and clean the collected movie data.
+3. Perform feature engineering by combining movie metadata.
+4. Generate TF-IDF vectors.
+5. Calculate content similarity using cosine similarity.
+6. Calculate popularity-based weighted ratings.
+7. Combine both approaches using hybrid scoring.
+8. Save the trained artifacts.
+9. Serve recommendations through the Flask application.
+
+## 🔮 Future Improvements
 
 - Migrate the Flask application to FastAPI.
-- Develop dedicated REST API endpoints.
-- Incorporate user feedback into recommendation ranking.
+- Develop REST API endpoints for movie recommendations.
+- Improve recommendation quality through user feedback.
 - Experiment with different hybrid scoring weights.
-- Explore collaborative filtering approaches.
-- Improve recommendation evaluation and automated testing.
-- Expand the movie catalogue through additional TMDB data collection.
+- Add automated testing and recommendation evaluation.
+- Improve API reliability with retries and better error handling.
+- Explore collaborative filtering and more advanced recommendation techniques.
 
 ## 🙏 Acknowledgements
 
-Movie metadata and poster information are collected using the [TMDB API](https://developer.themoviedb.org/).
+Movie information and poster metadata are collected using the [TMDB API](https://developer.themoviedb.org/).
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ---
 
-**CineMatch — Discover, explore, and find your next favourite movie.**
+**CineMatch – Discover movies you'll love.**
